@@ -1,0 +1,24 @@
+{
+  "name": "novacart-digital-platform",
+  "version": "1.0.0",
+  "description": "NovaCart Digital India - Full-Stack Digital Commerce Application Development and Performance Optimization Platform (MCA-FSD-APP-001)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/db/seed.js",
+    "test": "node --test tests/*.test.js",
+    "benchmark": "node scripts/benchmark.js"
+  },
+  "keywords": [
+    "digital-commerce",
+    "full-stack",
+    "performance-optimization",
+    "observability",
+    "cloud-native"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

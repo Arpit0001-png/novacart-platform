@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaCart Digital India | Commerce &amp; Performance Engineering</title>
+  <meta name="description" content="NovaCart Digital India full-stack digital commerce platform and live performance observability console.">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-subtle: #efece4;
+      --ink: #16181d;
+      --muted: #565c68;
+      --border: #ddd8cc;
+      --accent: #0f4c5c;
+      --accent-hover: #0a3642;
+      --ok: #166534;
+      --warn: #9a3412;
+      --danger: #991b1b;
+    }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-block-size: 100dvb;
+      scrollbar-gutter: stable;
+    }
+    .topbar {
+      background: #14161a;
+      color: #f8f7f4;
+      padding-block: 0.75rem;
+      padding-inline: 1.25rem;
+      border-block-end: 1px solid #2b303a;
+    }
+  </style>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <div id="status-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast-banner" popover="manual" class="toast-banner" role="status"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <svg role="img" viewBox="0 0 32 32" width="32" height="32" class="brand-logo">
+          <title>NovaCart Digital India</title>
+          <rect x="1" y="1" width="30" height="30" rx="7" fill="#0f4c5c" stroke="#5ea2b3" stroke-width="1.2"></rect>
+          <path d="M9 22V10l7 7 7-7v12" stroke="#f8f7f4" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <div>
+          <strong class="brand-name">NovaCart Digital India</strong>
+          <span class="brand-tag">Hardware &amp; Cloud Commerce &middot; MCA-FSD-APP-001</span>
+        </div>
+      </div>
+
+      <nav aria-label="Primary sections" class="primary-nav">
+        <button type="button" class="nav-btn active" data-view="store">Catalog</button>
+        <button type="button" class="nav-btn" data-view="orders">Orders</button>
+        <button type="button" class="nav-btn" data-view="ops">Ops &amp; Telemetry</button>
+      </nav>
+
+      <div class="header-actions">
+        <span id="mode-pill" class="pill pill-ok" title="Current backend optimization mode">Optimized</span>
+        <button type="button" id="open-cart-btn" class="btn btn-dark-outline">
+          Bag (<span id="cart-count">0</span>)
+        </button>
+        <button type="button" id="open-auth-btn" class="btn btn-accent">Sign In</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- VIEW 1: STOREFRONT -->
+    <section id="view-store" class="view-panel">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <span class="eyebrow">Production Architecture Preview</span>
+          <h1>Engineered Hardware &amp; Cloud Infrastructure Catalog</h1>
+          <p>
+            Backed by indexed SQLite WAL storage, write-through LRU caching, ETag 304 revalidation,
+            gzip/brotli compression, and atomic idempotent checkout.
+          </p>
+        </div>
+        <div class="hero-stats" aria-label="Live platform telemetry snapshot">
+          <div class="mini-stat">
+            <span class="mini-label">API p95 Latency</span>
+            <strong id="hero-p95" class="num">-- ms</strong>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">Cache Hit Ratio</span>
+            <strong id="hero-cache" class="num">--%</strong>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-label">Availability</span>
+            <strong id="hero-avail" class="num">100%</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <search class="search-wrap">
+          <form id="catalog-filter-form" method="GET" action="/api/v1/products" class="filter-form">
+            <div class="field-inline">
+              <label for="search-q">Search catalog</label>
+              <input type="search" id="search-q" name="q" placeholder="SKU, workstation, router..." autocorrect="off" autocapitalize="none" spellcheck="false">
+            </div>
+            <div class="field-inline">
+              <label for="filter-category">Category</label>
+              <select id="filter-category" name="category">
+                <option value="">All Categories</option>
+              </select>
+            </div>
+            <div class="field-inline">
+              <label for="filter-sort">Sort</label>
+              <select id="filter-sort" name="sort">
+                <option value="featured">Featured</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="rating">Customer Rating</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Filter</button>
+          </form>
+        </search>
+
+        <button type="button" id="open-admin-product-btn" class="btn btn-secondary hidden">
+          + Publish SKU
+        </button>
+      </div>
+
+      <div id="catalog-meta" class="catalog-meta"></div>
+      <div id="product-grid" class="product-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- VIEW 2: ORDERS -->
+    <section id="view-orders" class="view-panel hidden" aria-labelledby="orders-heading">
+      <div class="section-header">
+        <div>
+          <h1 id="orders-heading">Order Ledger</h1>
+          <p class="muted-text">Transactional purchase records with atomic inventory verification.</p>
+        </div>
+        <button type="button" id="refresh-orders-btn" class="btn btn-secondary">Refresh</button>
+      </div>
+      <div id="orders-container" class="orders-list"></div>
+    </section>
+
+    <!-- VIEW 3: OPS & PERFORMANCE -->
+    <section id="view-ops" class="view-panel hidden" aria-labelledby="ops-heading">
+      <div class="section-header">
+        <div>
+          <h1 id="ops-heading">Operations &amp; Performance Telemetry</h1>
+          <p class="muted-text">Live SLO tracking, Baseline vs. Optimized runtime toggle, and audit history.</p>
+        </div>
+        <div class="ops-controls">
+          <button type="button" id="toggle-mode-btn" class="btn btn-secondary">Switch to Baseline Mode</button>
+          <button type="button" id="run-benchmark-btn" class="btn btn-primary">Run Before/After Benchmark</button>
+        </div>
+      </div>
+
+      <div id="ops-content">
+        <p class="muted-text">Loading telemetry console module...</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>NovaCart Digital India &middot; Full-Stack Commerce &amp; Performance Platform</span>
+      <span>Submitted by Arpit Raj (O25MCA160447) &middot; MCA Full Stack Development</span>
+    </div>
+  </footer>
+
+  <!-- NATIVE DIALOG: AUTHENTICATION -->
+  <dialog id="auth-dialog" aria-labelledby="auth-dialog-title" closedby="any">
+    <div class="dialog-header">
+      <h1 id="auth-dialog-title">Sign In to NovaCart</h1>
+      <form method="dialog">
+        <button value="close" class="icon-close-btn" aria-label="Close sign in dialog">&times;</button>
+      </form>
+    </div>
+
+    <div class="demo-creds" aria-label="Quick demo role selectors">
+      <p class="small-note">Role Presets (Evaluation Accounts):</p>
+      <div class="demo-btn-row">
+        <button type="button" class="btn btn-sm btn-secondary demo-fill" data-email="customer@novacart.in" data-pass="Customer@123">Customer</button>
+        <button type="button" class="btn btn-sm btn-secondary demo-fill" data-email="ops@novacart.in" data-pass="OpsTeam@123">Ops Engineer</button>
+        <button type="button" class="btn btn-sm btn-secondary demo-fill" data-email="admin@novacart.in" data-pass="Admin@123">Admin</button>
+      </div>
+    </div>
+
+    <form id="login-form" method="POST" action="/api/v1/auth/login" class="stack-form">
+      <div class="field">
+        <label for="login-email">Email Address</label>
+        <input type="email" id="login-email" name="email" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" required autofocus>
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" name="password" autocomplete="current-password" minlength="8" required>
+      </div>
+      <p id="login-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="switch-to-register-btn" class="btn btn-secondary">Create Account</button>
+        <button type="submit" id="login-submit-btn" class="btn btn-primary">Sign In</button>
+      </div>
+    </form>
+
+    <form id="register-form" method="POST" action="/api/v1/auth/register" class="stack-form hidden">
+      <div class="field">
+        <label for="reg-name">Full Name</label>
+        <input type="text" id="reg-name" name="name" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="reg-email">Email Address</label>
+        <input type="email" id="reg-email" name="email" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <label for="reg-password">Password (min 8 chars)</label>
+        <input type="password" id="reg-password" name="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <div class="field">
+        <label for="reg-region">Region</label>
+        <select id="reg-region" name="region">
+          <option value="IN-WEST">IN-WEST (Mumbai / Pune)</option>
+          <option value="IN-SOUTH">IN-SOUTH (Bengaluru / Chennai)</option>
+          <option value="IN-NORTH">IN-NORTH (Delhi NCR)</option>
+        </select>
+      </div>
+      <p id="register-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="switch-to-login-btn" class="btn btn-secondary">Back to Sign In</button>
+        <button type="submit" id="register-submit-btn" class="btn btn-primary">Register</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- NATIVE DIALOG: CART & CHECKOUT -->
+  <dialog id="cart-dialog" aria-labelledby="cart-dialog-title" closedby="any">
+    <div class="dialog-header">
+      <h1 id="cart-dialog-title">Your Bag &amp; Checkout</h1>
+      <form method="dialog">
+        <button value="close" class="icon-close-btn" aria-label="Close bag dialog">&times;</button>
+      </form>
+    </div>
+
+    <div id="cart-items-list" class="cart-items-list"></div>
+
+    <form id="checkout-form" method="POST" action="/api/v1/orders" class="stack-form">
+      <div class="field">
+        <label for="checkout-address">Delivery Address</label>
+        <textarea id="checkout-address" name="shippingAddress" rows="2" autocomplete="street-address" required placeholder="402 Tech Park Phase 2, Hinjewadi, Pune 411057"></textarea>
+      </div>
+      <div class="cart-summary" id="cart-summary"></div>
+      <p id="checkout-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="clear-cart-btn" class="btn btn-secondary">Clear Bag</button>
+        <button type="submit" id="checkout-submit-btn" class="btn btn-primary" autofocus>Place Order</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- NATIVE DIALOG: ADMIN ADD PRODUCT -->
+  <dialog id="product-dialog" aria-labelledby="product-dialog-title" closedby="any">
+    <div class="dialog-header">
+      <h1 id="product-dialog-title">Publish New SKU</h1>
+      <form method="dialog">
+        <button value="close" class="icon-close-btn" aria-label="Close publish SKU dialog">&times;</button>
+      </form>
+    </div>
+
+    <form id="add-product-form" method="POST" action="/api/v1/products" class="stack-form">
+      <div class="field">
+        <label for="prod-sku">SKU</label>
+        <input type="text" id="prod-sku" name="sku" required placeholder="NC-CLD-299" autofocus>
+      </div>
+      <div class="field">
+        <label for="prod-name">Product Name</label>
+        <input type="text" id="prod-name" name="name" required>
+      </div>
+      <div class="field">
+        <label for="prod-cat">Category</label>
+        <select id="prod-cat" name="category">
+          <option value="Electronics">Electronics</option>
+          <option value="Cloud Hardware">Cloud Hardware</option>
+          <option value="Smart Home">Smart Home</option>
+          <option value="Wearables">Wearables</option>
+          <option value="Accessories">Accessories</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="prod-price">Price (INR)</label>
+          <input type="number" id="prod-price" name="price_inr" min="1" step="1" required>
+        </div>
+        <div class="field">
+          <label for="prod-stock">Initial Stock</label>
+          <input type="number" id="prod-stock" name="stock" min="0" step="1" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="prod-desc">Description</label>
+        <textarea id="prod-desc" name="description" rows="2" required></textarea>
+      </div>
+      <p id="product-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="submit" id="product-submit-btn" class="btn btn-primary">Publish SKU</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

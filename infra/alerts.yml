@@ -1,0 +1,34 @@
+groups:
+  - name: novacart_slo_alerts
+    rules:
+      - alert: HighP95Latency
+        expr: novacart_http_latency_ms{quantile="0.95"} > 150
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API p95 latency exceeded 150 ms SLO threshold"
+
+      - alert: HighErrorRate5xx
+        expr: rate(novacart_http_errors_5xx_total[5m]) / clamp_min(rate(novacart_http_requests_total[5m]), 1) > 0.01
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "5xx error rate exceeded 1% SLO budget"
+
+      - alert: DatabaseLatencyDegraded
+        expr: novacart_db_query_p95_ms > 25
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Database p95 query latency exceeded 25 ms target"
+
+      - alert: MemorySaturationWarning
+        expr: novacart_process_rss_mb > 420
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container RSS memory approaching 512 MiB limit"
