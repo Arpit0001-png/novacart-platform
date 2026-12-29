@@ -25,8 +25,9 @@ A full-stack, cloud-native digital commerce platform engineered to eliminate res
   - Non-root Alpine Dockerfile, Nginx least-connections load balancer, Kubernetes Deployment with `/healthz`/`/readyz` probes, `HorizontalPodAutoscaler` (3–12 pods), `PodDisruptionBudget`, Prometheus alert rules, and automated CI/CD canary pipeline.
 
 ## Quick Start
-```powershell
-cd "d:\Anand Project\novacart-platform"
+```bash
+git clone https://github.com/Arpit0001-png/novacart-platform.git
+cd novacart-platform
 npm run seed       # Initialize SQLite WAL database with sample SKUs & demo accounts
 npm test           # Run 10 unit, integration, security, and checkout tests
 npm run benchmark  # Run Baseline vs Optimized + 2x Traffic Spike HTTP benchmark
